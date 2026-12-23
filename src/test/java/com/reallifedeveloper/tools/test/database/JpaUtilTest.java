@@ -175,7 +175,7 @@ public class JpaUtilTest {
     @Table(name = "simple_entity")
     @Getter
     @AllArgsConstructor
-    private static class SimpleEntity {
+    private static final class SimpleEntity {
         @Id
         private UUID id;
     }
@@ -183,7 +183,7 @@ public class JpaUtilTest {
     @Entity
     @Getter
     @IdClass(MyEmbeddedId.class)
-    private static class EntityWithIdClass {
+    private static final class EntityWithIdClass {
         @Id
         private String foo;
         @Id
@@ -192,20 +192,20 @@ public class JpaUtilTest {
 
     @Entity
     @Getter
-    private static class EntityWithEmbeddedId {
+    private static final class EntityWithEmbeddedId {
         @EmbeddedId
         private MyEmbeddedId id;
     }
 
     @Embeddable
     @Getter
-    private static class MyEmbeddedId {
+    private static final class MyEmbeddedId {
         private String foo;
         private String bar;
     }
 
     @Entity
-    private static class EntityWithoutId {
+    private static final class EntityWithoutId {
     }
 
     @MappedSuperclass

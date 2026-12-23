@@ -395,7 +395,7 @@ public final class PredicateSpecificationEvaluator<T> {
         }
 
         if (value instanceof Collection<?> collection) {
-            return new ArrayList<>(collection);
+            return List.copyOf(collection);
         }
 
         return List.of(value);

@@ -125,7 +125,7 @@ public class FullThreadDumpTest {
         assertThrows(IllegalArgumentException.class, () -> FullThreadDump.main((String[]) null));
     }
 
-    private static class Deadlock {
+    private static final class Deadlock {
         private static final Logger LOG = LoggerFactory.getLogger(Deadlock.class);
         private final String s1 = "foo";
         private final String s2 = "bar";

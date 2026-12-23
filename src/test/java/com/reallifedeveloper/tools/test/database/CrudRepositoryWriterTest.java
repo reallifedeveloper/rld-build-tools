@@ -56,7 +56,7 @@ public class CrudRepositoryWriterTest {
     @Table(name = "table")
     @AllArgsConstructor
     @NoArgsConstructor(access = AccessLevel.PACKAGE)
-    private static class EntityWithIncorrectMappings {
+    private static final class EntityWithIncorrectMappings {
         @Id
         private Long id;
         @OneToOne
@@ -65,7 +65,7 @@ public class CrudRepositoryWriterTest {
     }
 
     @Embeddable
-    private static class TestEmbeddable {
+    private static final class TestEmbeddable {
     }
 
     private static class TestDbTableRow implements DbTableRow {

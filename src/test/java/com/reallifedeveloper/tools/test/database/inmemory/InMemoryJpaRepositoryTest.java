@@ -387,7 +387,7 @@ public class InMemoryJpaRepositoryTest extends AbstractInMemoryCrudRepositoryTes
     @AllArgsConstructor
     @NoArgsConstructor(access = AccessLevel.PACKAGE)
     @Getter
-    private static class TestEntityWithFieldAnnotationsAndIdClass {
+    private static final class TestEntityWithFieldAnnotationsAndIdClass {
         @Id
         private Integer id1;
 
@@ -405,7 +405,7 @@ public class InMemoryJpaRepositoryTest extends AbstractInMemoryCrudRepositoryTes
     @EqualsAndHashCode
     @ToString
     @SuppressWarnings("serial")
-    private static class PrimaryKeyClass implements Serializable, Comparable<PrimaryKeyClass> {
+    private static final class PrimaryKeyClass implements Serializable, Comparable<PrimaryKeyClass> {
         private Integer id1;
         private Integer id2;
 
@@ -419,7 +419,7 @@ public class InMemoryJpaRepositoryTest extends AbstractInMemoryCrudRepositoryTes
             }
         }
 
-        private static class Generator implements PrimaryKeyGenerator<PrimaryKeyClass> {
+        private static final class Generator implements PrimaryKeyGenerator<PrimaryKeyClass> {
 
             @Override
             public PrimaryKeyClass nextPrimaryKey(PrimaryKeyClass previousMax) {
@@ -436,7 +436,7 @@ public class InMemoryJpaRepositoryTest extends AbstractInMemoryCrudRepositoryTes
     @Entity
     @AllArgsConstructor
     @NoArgsConstructor(access = AccessLevel.PACKAGE)
-    private static class LocalDateEntity {
+    private static final class LocalDateEntity {
         @Id
         private LocalDate date;
 

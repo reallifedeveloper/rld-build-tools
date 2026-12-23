@@ -287,12 +287,12 @@ public class TestUtilTest {
         private Nested nested = new Nested();
 
         @ToString
-        private static class Nested {
+        private static final class Nested {
             private String s = "nested";
         }
     }
 
-    private static class Bar extends Foo {
+    private static final class Bar extends Foo {
 
     }
 }

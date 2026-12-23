@@ -349,7 +349,7 @@ public class CrudRepositoryWriter {
      *
      * @author RealLifeDeveloper
      */
-    private static class EntityMap {
+    private static final class EntityMap {
 
         private Map<PrimaryKey, Object> entities = new HashMap<>();
         private final Set<Class<?>> entityClasses = new HashSet<>();

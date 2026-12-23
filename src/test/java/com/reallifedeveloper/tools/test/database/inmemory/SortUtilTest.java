@@ -79,6 +79,6 @@ public class SortUtilTest {
         assertEquals("[Bob, Alice]", sorted.stream().map(c -> c.firstName()).toList().toString());
     }
 
-    private static record Customer(String firstName, String lastName, Integer age) {
+    private record Customer(String firstName, String lastName, Integer age) {
     }
 }
