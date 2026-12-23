@@ -15,6 +15,7 @@
         <exclude name="CallSuperInConstructor" />
         <exclude name="GenericsNaming" />
         <exclude name="LocalVariableCouldBeFinal" />
+        <exclude name="LocalVariableDeclarationShouldBeAtStartOfBlock" />
         <exclude name="LongVariable" />
         <exclude name="MethodArgumentCouldBeFinal" />
         <exclude name="OnlyOneReturn" />
