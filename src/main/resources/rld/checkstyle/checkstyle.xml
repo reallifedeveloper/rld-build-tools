@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<!DOCTYPE module PUBLIC "-//Puppy Crawl//DTD Check Configuration 1.3//EN" "http://www.puppycrawl.com/dtds/configuration_1_3.dtd">
+<!DOCTYPE module PUBLIC "-//Puppy Crawl//DTD Check Configuration 1.3//EN" "https://checkstyle.org/dtds/configuration_1_3.dtd">
 
 <module name="Checker">
     <property name="severity" value="${checkstyle.severity}" default="error" />
@@ -18,11 +18,11 @@
     </module>
 
     <!-- Checks that a package-info.java file exists for each package. -->
-    <!-- See http://checkstyle.sf.net/config_javadoc.html#JavadocPackage -->
+    <!-- See https://checkstyle.sourceforge.io/checks/javadoc/javadocpackage.html -->
     <module name="JavadocPackage" />
 
     <!-- Checks for Headers -->
-    <!-- See http://checkstyle.sf.net/config_header.html -->
+    <!-- See https://checkstyle.sourceforge.io/checks/header/header.html -->
     <!-- <module name="Header">
         <property name="headerFile" value="${checkstyle.header.file}" />
     </module> -->
@@ -33,15 +33,15 @@
     <!-- </module> -->
 
     <!-- Checks that property files contain the same keys. -->
-    <!-- See http://checkstyle.sf.net/config_misc.html#Translation -->
+    <!-- See https://checkstyle.sourceforge.io/checks/misc/translation.html -->
     <module name="Translation" />
 
     <!-- Checks for Size Violations. -->
-    <!-- See http://checkstyle.sf.net/config_sizes.html -->
+    <!-- See https://checkstyle.sourceforge.io/checks/sizes/ -->
     <module name="FileLength" />
 
     <!-- Checks for whitespace -->
-    <!-- See http://checkstyle.sf.net/config_whitespace.html -->
+    <!-- See https://checkstyle.sourceforge.io/checks/whitespace/ -->
     <module name="FileTabCharacter" />
 
     <module name="RegexpSingleline">
@@ -50,7 +50,7 @@
     </module>
 
     <!-- Checks whether files end with a new line. -->
-    <!-- See http://checkstyle.sf.net/config_misc.html#NewlineAtEndOfFile -->
+    <!-- See https://checkstyle.sourceforge.io/checks/misc/newlineatendoffile.html -->
     <module name="NewlineAtEndOfFile">
         <property name="lineSeparator" value="lf" />
     </module>
@@ -71,7 +71,7 @@
 
         <!-- ============================================================ -->
         <!-- Javadoc Comments -->
-        <!-- See http://checkstyle.sf.net/config_javadoc.html -->
+        <!-- See https://checkstyle.sourceforge.io/checks/javadoc/ -->
         <!-- ============================================================ -->
 
         <module name="MissingJavadocPackage" />
@@ -90,17 +90,14 @@
             <property name="accessModifiers" value="public, protected" />
         </module>
         <module name="JavadocVariable">
-            <property name="scope" value="protected" />
+            <property name="accessModifiers" value="public, protected" />
         </module>
 
-        <module name="JavadocStyle">
-            <property name="scope" value="package" />
-            <property name="checkEmptyJavadoc" value="true" />
-        </module>
+        <module name="SummaryJavadoc" />
 
         <!-- ============================================================ -->
         <!-- Naming Conventions -->
-        <!-- See http://checkstyle.sf.net/config_naming.html -->
+        <!-- See https://checkstyle.sourceforge.io/checks/naming/ -->
         <!-- ============================================================ -->
 
         <module name="AbstractClassName">
@@ -128,7 +125,7 @@
 
         <!-- ============================================================ -->
         <!-- Imports -->
-        <!-- See http://checkstyle.sf.net/config_imports.html -->
+        <!-- See https://checkstyle.sourceforge.io/checks/imports/ -->
         <!-- ============================================================ -->
 
         <module name="AvoidStarImport" />
@@ -144,7 +141,7 @@
 
         <!-- ============================================================ -->
         <!-- Size Violations -->
-        <!-- See http://checkstyle.sf.net/config_sizes.html -->
+        <!-- See https://checkstyle.sourceforge.io/checks/sizes/ -->
         <!-- ============================================================ -->
 
         <module name="MethodLength" />
@@ -154,7 +151,7 @@
 
         <!-- ============================================================ -->
         <!-- Whitespace -->
-        <!-- See http://checkstyle.sf.net/config_whitespace.html -->
+        <!-- See https://checkstyle.sourceforge.io/checks/whitespace/ -->
         <!-- ============================================================ -->
 
         <module name="EmptyForInitializerPad" />
@@ -178,7 +175,7 @@
 
         <!-- ============================================================ -->
         <!-- Modifiers -->
-        <!-- See http://checkstyle.sf.net/config_modifiers.html -->
+        <!-- See https://checkstyle.sourceforge.io/checks/modifier/ -->
         <!-- ============================================================ -->
 
         <module name="ModifierOrder" />
@@ -186,7 +183,7 @@
 
         <!-- ============================================================ -->
         <!-- Blocks. You know, those {}'s -->
-        <!-- See http://checkstyle.sf.net/config_blocks.html -->
+        <!-- See https://checkstyle.sourceforge.io/checks/blocks/ -->
         <!-- ============================================================ -->
 
         <module name="AvoidNestedBlocks" />
@@ -205,7 +202,7 @@
 
         <!-- ============================================================ -->
         <!-- Common Coding Problems -->
-        <!-- See http://checkstyle.sf.net/config_coding.html -->
+        <!-- See https://checkstyle.sourceforge.io/checks/coding/ -->
         <!-- ============================================================ -->
 
         <!-- <module name="ArrayTrailingComma" /> -->
@@ -241,7 +238,7 @@
 
         <!-- ============================================================ -->
         <!-- Class Design -->
-        <!-- See http://checkstyle.sf.net/config_design.html -->
+        <!-- See https://checkstyle.sourceforge.io/checks/design/ -->
         <!-- ============================================================ -->
 
         <module name="FinalClass" />
@@ -254,7 +251,7 @@
 
         <!-- ============================================================ -->
         <!-- Miscellaneous Other Checks -->
-        <!-- See http://checkstyle.sf.net/config_misc.html -->
+        <!-- See https://checkstyle.sourceforge.io/checks/misc/ -->
         <!-- ============================================================ -->
 
         <module name="IllegalToken">
@@ -304,7 +301,7 @@
             <property name="severity" value="info" />
         </module>
         <module name="UpperEll" />
-        <!-- inga break, continue eller return i finally block -->
+        <!-- No break, continue or return in finally block -->
         <module name="DescendantToken">
             <property name="tokens" value="LITERAL_FINALLY" />
             <property name="limitedTokens" value="LITERAL_RETURN,LITERAL_CONTINUE,LITERAL_BREAK" />
