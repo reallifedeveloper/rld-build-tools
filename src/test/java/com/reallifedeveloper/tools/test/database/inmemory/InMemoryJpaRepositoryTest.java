@@ -10,6 +10,7 @@ import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.Arrays;
 
+import org.checkerframework.checker.nullness.qual.Nullable;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.Example;
 
@@ -263,6 +264,7 @@ public class InMemoryJpaRepositoryTest extends AbstractInMemoryCrudRepositoryTes
     @Entity
     @Getter
     @AllArgsConstructor
+    @EqualsAndHashCode
     public static class TestEntityWithFieldAnnotations implements TestEntity {
 
         @Id
@@ -272,7 +274,7 @@ public class InMemoryJpaRepositoryTest extends AbstractInMemoryCrudRepositoryTes
         private final String name;
 
         @ManyToOne
-        private final TestEntity testEntity;
+        private final @Nullable TestEntity testEntity;
 
         @Override
         public String toString() {

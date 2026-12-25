@@ -5,12 +5,16 @@ import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Predicate;
+import java.util.stream.Stream;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
@@ -69,41 +73,48 @@ public abstract class AbstractInMemoryCrudRepository<T, ID extends Comparable<? 
     /**
      * Finds entities with a field matching a value.
      *
-     * @param fieldName the name of the field to use when searching
+     * @param fieldName the name of the field to use when searching, may be nested, e.g., {@code a.b.c}
      * @param value     the value to search for
-     * @param <F>       the type of {@code value}
+     *
      * @return a list of entities {@code e} such that {@code value.equals(e.fieldName)}
      *
      * @throws IllegalArgumentException if {@code fieldName} is {@code null}
      */
-    protected <F> List<@NonNull T> findByField(String fieldName, F value) {
-        if (fieldName == null) {
-            throw new IllegalArgumentException("fieldName must not be null");
-        }
-        return entities.values().stream().filter(entity -> Objects.equals(value, TestUtil.getFieldValue(entity, fieldName))).toList();
+    protected List<@NonNull T> findByField(String fieldName, @Nullable Object value) {
+        return filterByFields(fieldName).withValues(value);
     }
 
     /**
      * Finds a unique entity with a field matching a value.
      *
-     * @param fieldName the name of the field to use when searching
+     * @param fieldName the name of the field to use when searching, may be nested, e.g., {@code a.b.c}
      * @param value     the value to search for
-     * @param <F>       the type of {@code value}
      *
      * @return the unique entity {@code e} such that {@code value.equals(e.fieldName)}, or {@code null} if no such entity is found
      *
      * @throws IllegalArgumentException if either argument is {@code null}, or if more than one entity with the given value is found
      */
-    protected <F> Optional<T> findByUniqueField(String fieldName, F value) {
-        List<T> foundEntities = findByField(fieldName, value);
-        if (foundEntities.isEmpty()) {
-            return Optional.empty();
-        } else if (foundEntities.size() == 1) {
-            return Optional.of(foundEntities.get(0));
-        } else {
-            throw new IllegalArgumentException(
-                    "Field " + fieldName + " is not unique, found " + foundEntities.size() + " entities: " + foundEntities);
-        }
+    protected Optional<T> findByUniqueField(String fieldName, @Nullable Object value) {
+        return filterByFields(fieldName).withUniqueValues(value);
+    }
+
+    /**
+     * Gives an {@link EntityFieldValueFilter} object that filters on fields with the given names.
+     * <p>
+     * You can use this to filter entities based on multiple fields like this:
+     *
+     * <pre>
+     * {@code
+     * List<MyEntity> foundEntities = inMemoryRepository.filterByFields("foo", "bar.baz").withValues(42, "frotz");
+     * }
+     * </pre>
+     *
+     * @param fieldNames the names of the fields to filter on, may be nested, e.g., {@code a.b.c}
+     *
+     * @return an {@code EntityFieldValueFilter} that can be used to perform the filtering
+     */
+    protected EntityFieldValueFilter<T> filterByFields(String... fieldNames) {
+        return new EntityFieldValueFilter<>(entities.values(), fieldNames);
     }
 
     /**
@@ -565,4 +576,82 @@ public abstract class AbstractInMemoryCrudRepository<T, ID extends Comparable<? 
         // Do nothing
     }
 
+    /**
+     * A helper class that filters entities based on their field values.
+     *
+     * @param <T> the type of the entities
+     */
+    public static final class EntityFieldValueFilter<T> {
+        private final List<T> entities;
+        private final List<String> fieldNames;
+
+        /**
+         * Creates a new {@code EntityFieldValueFilter} that filters the given entities on the fields with the given names.
+         * <p>
+         * Nested field names, e.g., {@code a.b.c}, are allowed, see {@link TestUtil#getFieldValue(Object, String)}.
+         *
+         * @param entities   the entities to filter
+         * @param fieldNames the names of the fields to filter on
+         */
+        public EntityFieldValueFilter(Collection<T> entities, String... fieldNames) {
+            if (entities == null || fieldNames == null) {
+                throw new IllegalArgumentException("Arguments must not be null: entities=%s, fieldNames=%s".formatted(entities,
+                        fieldNames == null ? null : Arrays.asList(fieldNames)));
+            }
+            for (String fieldName : fieldNames) {
+                if (fieldName == null) {
+                    throw new IllegalArgumentException("Field name must not be null: fieldNames=" + Arrays.asList(fieldNames));
+                }
+            }
+            this.entities = new ArrayList<>(entities);
+            this.fieldNames = Arrays.asList(fieldNames);
+        }
+
+        /**
+         * Gives a list entities that have fields with the given values. An entitiy from {@code entities} is included in the list if for
+         * {@code 0<=i<fieldNames.size()} the field {@code fieldNames[i]} has the value {@code values[i]}.
+         *
+         * @param values the values of the fields to filter on
+         *
+         * @return a list of the entities that have fields with the given values
+         */
+        public List<T> withValues(@Nullable Object... values) {
+            if (fieldNames.size() != values.length) {
+                throw new IllegalArgumentException(
+                        "Different number of fieldNames and values: fieldNames=%s, values=%s".formatted(fieldNames, Arrays.asList(values)));
+            }
+            Stream<T> filteredEntities = entities.stream();
+            for (int i = 0; i < fieldNames.size(); i++) {
+                String fieldName = fieldNames.get(i);
+                Object value = values[i];
+                filteredEntities = filteredEntities.filter(entityHasFieldWithValue(fieldName, value));
+            }
+            return filteredEntities.toList();
+        }
+
+        private static <T> Predicate<? super @NonNull T> entityHasFieldWithValue(String fieldName, Object value) {
+            return entity -> Objects.equals(value, TestUtil.getFieldValue(entity, fieldName));
+        }
+
+        /**
+         * Gives an optional entity with the given values, that are assumed to identify a unique entity.
+         *
+         * @param values the values of the fields to filter on
+         *
+         * @return an optional entity with fields with the given values, or an empty optional if none is found
+         *
+         * @throws IllegalArgumentException if more than one entity match
+         */
+        public Optional<T> withUniqueValues(@Nullable Object... values) {
+            List<T> foundEntities = withValues(values);
+            if (foundEntities.isEmpty()) {
+                return Optional.empty();
+            } else if (foundEntities.size() == 1) {
+                return Optional.of(foundEntities.get(0));
+            } else {
+                throw new IllegalArgumentException("Field(s) " + fieldNames + " with value(s) " + Arrays.asList(values)
+                        + " are not unique, found " + foundEntities.size() + " entities: " + foundEntities);
+            }
+        }
+    }
 }

@@ -19,11 +19,13 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
+import com.reallifedeveloper.tools.test.database.inmemory.AbstractInMemoryCrudRepository.EntityFieldValueFilter;
+
 @SuppressWarnings("NullAway")
 public abstract class AbstractInMemoryCrudRepositoryTest {
 
     @SuppressWarnings("TypeParameterUnusedInFormals")
-    protected abstract <T extends AbstractInMemoryCrudRepository<TestEntity, Integer>> T repository();
+    protected abstract <R extends AbstractInMemoryCrudRepository<TestEntity, Integer>> R repository();
 
     @SuppressWarnings("TypeParameterUnusedInFormals")
     protected abstract <T extends TestEntity> T createTestEntity(@Nullable Integer id, String name, @Nullable TestEntity testentity);
@@ -31,6 +33,21 @@ public abstract class AbstractInMemoryCrudRepositoryTest {
     @SuppressWarnings("TypeParameterUnusedInFormals")
     protected <T extends TestEntity> T createTestEntity(@Nullable Integer id, String name) {
         return createTestEntity(id, name, null);
+    }
+
+    /**
+     * Most test cases for {@link EntityFieldValueFilter} are in {@link EntityFieldValueFilterTest}, the single test here is simply to
+     * verify that the {@link AbstractInMemoryCrudRepository#filterByFields(String...)} method returns a valid filter object.
+     */
+    @Test
+    public void filterByFieldsWithValues() {
+        repository().save(createTestEntity(1, "foo"));
+        repository().save(createTestEntity(2, "bar"));
+        repository().save(createTestEntity(3, "foo"));
+        repository().save(createTestEntity(4, "baz"));
+        List<TestEntity> foundEntities = repository().filterByFields("name", "id").withValues("foo", 3);
+        assertEquals(1, foundEntities.size());
+        assertTestEntity(foundEntities.get(0), 3, "foo");
     }
 
     @Test
@@ -41,18 +58,14 @@ public abstract class AbstractInMemoryCrudRepositoryTest {
         repository().save(createTestEntity(4, "baz"));
         List<TestEntity> foundEntities = repository().findByField("name", "foo");
         assertEquals(2, foundEntities.size(), "Wrong number of 'foo' entities: ");
-        assertEquals(1, foundEntities.get(0).getId().longValue(), "Wrong id for first 'foo' entity: ");
-        assertEquals("foo", foundEntities.get(0).getName(), "Wrong name for first 'foo' entity: ");
-        assertEquals(3, foundEntities.get(1).getId().longValue(), "Wrong id for second 'foo' entity: ");
-        assertEquals("foo", foundEntities.get(1).getName(), "Wrong name for second 'foo' entity: ");
+        assertTestEntity(foundEntities.get(0), 1, "foo");
+        assertTestEntity(foundEntities.get(1), 3, "foo");
         foundEntities = repository().findByField("name", "bar");
         assertEquals(1, foundEntities.size(), "Wrong number of 'bar' entities: ");
-        assertEquals(2, foundEntities.get(0).getId().longValue(), "Wrong id for first 'bar' entity: ");
-        assertEquals("bar", foundEntities.get(0).getName(), "Wrong name for first 'bar' entity: ");
+        assertTestEntity(foundEntities.get(0), 2, "bar");
         foundEntities = repository().findByField("name", "baz");
         assertEquals(1, foundEntities.size(), "Wrong number of 'baz' entities: ");
-        assertEquals(4, foundEntities.get(0).getId().longValue(), "Wrong id for first 'baz' entity: ");
-        assertEquals("baz", foundEntities.get(0).getName(), "Wrong name for first 'baz' entity: ");
+        assertTestEntity(foundEntities.get(0), 4, "baz");
     }
 
     @Test
@@ -100,7 +113,7 @@ public abstract class AbstractInMemoryCrudRepositoryTest {
     @Test
     public void findByFieldNullFieldName() {
         Exception e = assertThrows(IllegalArgumentException.class, () -> repository().findByField(null, "foo"));
-        assertEquals("fieldName must not be null", e.getMessage());
+        assertEquals("Field name must not be null: fieldNames=[null]", e.getMessage());
     }
 
     @Test
@@ -120,14 +133,11 @@ public abstract class AbstractInMemoryCrudRepositoryTest {
         repository().save(createTestEntity(2, "bar"));
         repository().save(createTestEntity(3, "baz"));
         TestEntity entity = repository().findByUniqueField("name", "foo").get();
-        assertEquals(1, entity.getId().longValue(), "Wrong id for 'foo' entity: ");
-        assertEquals("foo", entity.getName(), "Wrong name for 'foo' entity: ");
+        assertTestEntity(entity, 1, "foo");
         entity = repository().findByUniqueField("name", "bar").get();
-        assertEquals(2, entity.getId().longValue(), "Wrong id for 'bar' entity: ");
-        assertEquals("bar", entity.getName(), "Wrong name for 'bar' entity: ");
+        assertTestEntity(entity, 2, "bar");
         entity = repository().findByUniqueField("name", "baz").get();
-        assertEquals(3, entity.getId().longValue(), "Wrong id for 'baz' entity: ");
-        assertEquals("baz", entity.getName(), "Wrong name for 'baz' entity: ");
+        assertTestEntity(entity, 3, "baz");
     }
 
     @Test
@@ -152,7 +162,7 @@ public abstract class AbstractInMemoryCrudRepositoryTest {
         repository().save(createTestEntity(1, "foo"));
         repository().save(createTestEntity(2, "foo"));
         Exception e = assertThrows(IllegalArgumentException.class, () -> repository().findByUniqueField("name", "foo"));
-        assertEquals("Field name is not unique, found 2 entities: [foo, foo]", e.getMessage());
+        assertEquals("Field(s) [name] with value(s) [foo] are not unique, found 2 entities: [foo, foo]", e.getMessage());
     }
 
     @Test
@@ -499,9 +509,40 @@ public abstract class AbstractInMemoryCrudRepositoryTest {
         return size;
     }
 
+    /**
+     * Asserts that a {@link TestEntity} has the expected ID and name, and a {@code null} associated {@code TestEntity}.
+     *
+     * @param te           the {@code TestEntity} to check
+     * @param expectedId   the expected ID
+     * @param expectedName the expected name
+     */
+    public static void assertTestEntity(TestEntity te, Integer expectedId, String expectedName) {
+        assertTestEntity(te, expectedId, expectedName, null);
+    }
+
+    /**
+     * Asserts that a {@link TestEntity} has the expected ID, name and associated {@code TestEntity}.
+     *
+     * @param te                 the {@code TestEntity} to check
+     * @param expectedId         the expected ID
+     * @param expectedName       the expected name
+     * @param expectedTestEntity the expected associated {@code TestEntity}
+     */
+    public static void assertTestEntity(TestEntity te, Integer expectedId, String expectedName, @Nullable TestEntity expectedTestEntity) {
+        assertEquals(expectedId, te.getId());
+        assertEquals(expectedName, te.getName());
+        assertEquals(expectedTestEntity, te.getTestEntity());
+    }
+
+    /**
+     * A common interface used for test entities.
+     */
     public interface TestEntity {
         Integer getId();
 
         String getName();
+
+        @Nullable
+        TestEntity getTestEntity();
     }
 }
